@@ -13,7 +13,7 @@ ml/              model core: cleaning, features, training, calibration, policy, 
 api/             FastAPI service (becomes backend/ when the React app arrives)
 app/             Streamlit dashboard (kept until the React app replaces it)
 data/synthetic/  generator, config, measurement and the committed sample
-docs/            ADRs, split strategy, historical results
+docs/            ADRs, split strategy
 models/          model card. Trained bundles are built, not committed
 tests/           pytest suite and fixture files
 tools/           leak check, fixture builder, CLI smoke test

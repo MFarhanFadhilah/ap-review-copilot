@@ -27,4 +27,4 @@ A random hold-out mixes every month, so most of its vendors and wording also app
 
 - The validation months hold only a handful of rare-class lines (Cat3 3, Cat6 3, Cat4 1, Cat5 1). One wrong rare-class line moves macro-F1 a lot, so read the rare-class scores as rough. The README adds a 60,000-row set for steadier numbers.
 - The hold-out has a similar handful (6 rare-class lines). It mostly confirms the Cat1 and Cat2 behaviour.
-- The model type and its settings were chosen on the private data before this repo existed (see [`historical_results.md`](historical_results.md)). They are fixed in `config.yaml` and were not re-tuned on the synthetic data. So neither the validation months nor the hold-out were used to choose anything here.
+- The model type and its settings were chosen before this repo existed, on the private, unpublished file the project was first built on. They are fixed in `config.yaml` and were not re-tuned on the synthetic data. So neither the validation months nor the hold-out were used to choose anything here.
