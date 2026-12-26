@@ -26,7 +26,7 @@ streamlit run app/dashboard.py            # dashboard on http://localhost:8501
 uvicorn api.main:app --reload             # API: GET /health, POST /predict
 python -m ml.predict --input data/holdout/holdout_features.xlsx --output predictions.csv
 python -m ml.agent.demo                   # agent on five lines -> docs/agent_demo.md
-python -m pytest                          # 142 tests
+python -m pytest                          # 146 tests
 ```
 
 **LLM notes (optional).** Put `ANTHROPIC_API_KEY=...` in a `.env` file (git-ignored), or paste a key into the dashboard sidebar. Without a key everything still works, and notes come from a template labelled "Offline template explanation".
