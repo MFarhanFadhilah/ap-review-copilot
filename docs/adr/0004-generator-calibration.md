@@ -2,9 +2,11 @@
 
 **Status:** accepted
 
+Updated 2026-12-26: figures measured on the private file were removed from this document. The generator's target values remain in the code.
+
 ## Context
 
-The first version of the generator got its class shares and quirk rates right, but its vendor structure was far from real accounts-payable data. In the 6,000-row sample, 75% of vendors sent one class (real data: 89%), lines from vendors with more than one label were 75% of rows (real data: 45%), and damaged IDs were 10.5% of rows (real data: 6.1%).
+The first version of the generator got its class shares and quirk rates right, but its vendor structure was far from the private file the project was first built on. In the 6,000-row sample, 75% of vendors sent one class, lines from vendors with more than one label were 75% of rows, and damaged IDs were 10.5% of rows.
 
 Vendor structure decides how much a vendor lookup can do, and so how hard the task is. A demo should be hard in a realistic way, not in whatever way the first guesses produced.
 
@@ -12,13 +14,13 @@ The risk is tuning the data until the model wins. So the targets and the knobs a
 
 ## Targets
 
-Taken from aggregate facts about the private data (see [`historical_results.md`](../historical_results.md)). They are measured on the generated file by `python -m data.synthetic.measure`, on unique rows after normalising labels, the same way the private-data figures were counted.
+Taken from aggregate facts about the private file. That file is not published, so its figures are left out of this ADR. The structures are measured on the generated file by `python -m data.synthetic.measure`.
 
-| Structure | Target | Measure |
-|---|---|---|
-| Rows from vendors with more than one label | about 0.45 | `rows from vendors with more than one class` |
-| Vendors with one label | about 0.89 | `vendors with one class` |
-| Rows with an Excel-damaged ID | about 0.06 | `corrupted IDs, share of rows` |
+| Structure | Measure |
+|---|---|
+| Rows from vendors with more than one label | `rows from vendors with more than one class` |
+| Vendors with one label | `vendors with one class` |
+| Rows with an Excel-damaged ID | `corrupted IDs, share of rows` |
 
 ## Knobs that may change
 
@@ -37,8 +39,8 @@ Only knobs that shape these structures:
 
 ## New options
 
-- **`label_noise_scope`.** With `all`, noise flips labels on any vendor. A big vendor then almost always gets one flipped line and counts as mixed, so the single-class share cannot reach 0.89 while the noise rate stays at 2%. With `mixed_vendors`, flips land only on lines from vendors that already send more than one class. That also matches how labelling disagreement tends to arise: on vendors whose lines are genuinely ambiguous, not on a vendor that always sends the same thing.
-- **`mixed_pick`.** With `largest`, the mixed vendors are the biggest Cat1 vendors. With `random`, they are drawn from all established Cat1 vendors with chance proportional to size. The expectation was that the biggest 11% of vendors hold far more than 45% of rows under a Zipf size curve, so `largest` might not hit both vendor targets at once. The search showed otherwise (see Result).
+- **`label_noise_scope`.** With `all`, noise flips labels on any vendor. A big vendor then almost always gets one flipped line and counts as mixed, so the single-class share cannot reach its target while the noise rate stays at 2%. With `mixed_vendors`, flips land only on lines from vendors that already send more than one class. That also matches how labelling disagreement tends to arise: on vendors whose lines are genuinely ambiguous, not on a vendor that always sends the same thing.
+- **`mixed_pick`.** With `largest`, the mixed vendors are the biggest Cat1 vendors. With `random`, they are drawn from all established Cat1 vendors with chance proportional to size. The expectation was that the biggest vendors hold too many of the rows under a Zipf size curve for `largest` to hit both vendor targets at once. The search showed otherwise (see Result).
 
 ## Procedure
 
@@ -62,17 +64,17 @@ The closest setting changes four knobs and keeps `mixed_pick: largest` and `zipf
 
 Measured on the committed sample (seed 42, 6,000 rows):
 
-| Structure | Target | Before | After |
-|---|---|---|---|
-| Rows from vendors with more than one label | about 0.45 | 0.745 | 0.454 |
-| Vendors with one label | about 0.89 | 0.750 | 0.889 |
-| Rows with an Excel-damaged ID | about 0.06 | 0.105 | 0.060 |
+| Structure | Before | After |
+|---|---|---|
+| Rows from vendors with more than one label | 0.745 | 0.454 |
+| Vendors with one label | 0.750 | 0.889 |
+| Rows with an Excel-damaged ID | 0.105 | 0.060 |
 
 `mixed_pick: random` did not get closer than `largest`, so the option was removed again rather than left as dead code.
 
 ## Consequences
 
-- The vendor structure now matches the private data on these three measures. It does not match on others that were never targets, for example how many lines the largest vendor sends.
+- The vendor structure is now close to its targets on these three measures. Other measures were never targets.
 - Model results changed with the data. They were measured only after this config was frozen, and are reported as they came out.
 - Any future change to these knobs should go through the same procedure: targets first, structure-only measures, then evaluation.
 
@@ -90,16 +92,14 @@ The three round-1 measures must stay within ±0.03 of their targets at 6,000, 60
 
 - Vendor counts grow in proportion to rows, so lines per vendor stay stable.
 - Vendor sizes are drawn independently from one fixed distribution, so the share of rows held by the top few percent of vendors does not depend on how many vendors there are.
-- The damaged-ID vendor keeps a fixed share of rows (`vendors.largest_share`), because the real data has one such vendor whatever the file size.
+- The damaged-ID vendor keeps a fixed share of rows (`vendors.largest_share`), so there is one such vendor whatever the file size.
 
 ### New targets
 
-Measured read-only on the private file (full file after cleaning, time split at the end of the training months, aggregates only):
+Also taken from aggregate facts about the private file, with the figures left out:
 
-| Structure | Target | Real count |
-|---|---|---|
-| Rare-class lines (Cat3, Cat4, Cat6) from vendors with more than one label | about 0.78 | 0.784 of 51 lines |
-| Rare-class validation lines whose vendor appears in the training months | about 0.81 | 13 of 16 lines |
+- Rare-class lines (Cat3, Cat4, Cat6) from vendors with more than one label.
+- Rare-class validation lines whose vendor appears in the training months.
 
 On the synthetic side, "validation" is the last `new_vendors.months` months of the main block, the same months the time split scores.
 
@@ -144,13 +144,13 @@ Structure-only searches over `size_sigma` (1.0 to 2.25), `mixed_share` (0.04 to 
 
 Measured with the final config:
 
-| Structure | Target | 6,000 rows (seed 42) | 60,000 rows (seed 43) | 600,000 rows (seed 44) |
-|---|---|---|---|---|
-| Rows from vendors with more than one label | 0.45 ± 0.03 | 0.431 | 0.467 | 0.468 |
-| Vendors with one label | 0.89 ± 0.03 | 0.893 | 0.886 | 0.889 |
-| Rows with an Excel-damaged ID | 0.06 ± 0.03 | 0.060 | 0.0595 | 0.0588 |
-| Rare-class lines from multi-label vendors | about 0.78 | 0.724 | 0.767 | 0.761 |
-| Rare-class validation lines from a vendor seen earlier | about 0.81 | 0.875 (8 lines) | 0.685 (108 lines) | 0.810 (964 lines) |
+| Structure | 6,000 rows (seed 42) | 60,000 rows (seed 43) | 600,000 rows (seed 44) |
+|---|---|---|---|
+| Rows from vendors with more than one label | 0.431 | 0.467 | 0.468 |
+| Vendors with one label | 0.893 | 0.886 | 0.889 |
+| Rows with an Excel-damaged ID | 0.060 | 0.0595 | 0.0588 |
+| Rare-class lines from multi-label vendors | 0.724 | 0.767 | 0.761 |
+| Rare-class validation lines from a vendor seen earlier | 0.875 (8 lines) | 0.685 (108 lines) | 0.810 (964 lines) |
 
 The last measure was 0.813 at 60,000 rows before `mixed_share` moved from 0.12 to 0.11 (that move kept the 600,000-row mixed share inside ±0.03). It reads 0.685 now. With about 100 lines it moves a lot with the random draw, and the 600,000-row file, with ten times the lines, sits on target. The search stopped there rather than chase one file's number.
 

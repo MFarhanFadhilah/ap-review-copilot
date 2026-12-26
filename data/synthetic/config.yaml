@@ -1,7 +1,7 @@
 # Parameters for the synthetic invoice-line generator (data/synthetic/generate.py).
 #
 # Every value here is set by hand. The generator never reads real data.
-# Shares and rates are loosely shaped like published aggregate facts about
+# Shares and rates are loosely shaped like
 # accounts-payable data (heavy class imbalance, many duplicate postings, a few
 # messy IDs). No value is copied from any real vendor, account or token.
 #

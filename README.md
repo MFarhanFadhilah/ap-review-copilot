@@ -8,7 +8,7 @@ Accounts-payable teams label thousands of invoice lines by hand. Most lines are 
 - A **routing policy** (`ml/policy.py`) auto-labels a line only when the model predicts the common class with high calibrated confidence, the vendor is known and nothing about the line is new. Everything else goes to review.
 - A **review agent** gathers evidence for each flagged line (reasons, similar past lines, vendor history) and writes a short note for the reviewer. The model and the policy make every decision. The LLM only writes the note, and it works offline with a template when no API key is set.
 
-> **The demo runs on synthetic data.** The project was first built on a private, anonymised file that cannot be published. Every file in this repo was generated from hand-set parameters (`data/synthetic/`). Results on the private data are in [`docs/historical_results.md`](docs/historical_results.md), as aggregate numbers only.
+> **The demo runs on synthetic data.** The project was first built on a private, anonymised file that cannot be published. All data in this repo was generated from hand-set parameters (`data/synthetic/`), and every result reported here was measured on it.
 
 ## Run it (Python 3.11+)
 
@@ -41,7 +41,7 @@ python -m data.synthetic.measure data/synthetic/sample.csv     # each quirk, con
 
 ## Results on synthetic demo data
 
-These numbers come from `python -m ml.evaluate` on data from **generator v1.0** ([ADR 0004](docs/adr/0004-generator-calibration.md)). They show the pipeline working end to end. They say nothing about real data, because the generator's own rules decide how hard the task is. The generator's vendor structure was tuned toward five aggregate facts about real data, using structure measures only. No model result was looked at while choosing it.
+These numbers come from `python -m ml.evaluate` on data from **generator v1.0** ([ADR 0004](docs/adr/0004-generator-calibration.md)). They show the pipeline working end to end. They say nothing about real data, because the generator's own rules decide how hard the task is. The generator's vendor structure was tuned toward five structural targets based on aggregate facts about the private file, using structure measures only. No model result was looked at while choosing it.
 
 Both sets use a time split. A model fitted on the months up to 2023-08 scores the four later months (2023-09 to 2023-12), as it would in use. The baseline is a vendor-lookup rule: each vendor's most common past label, and Cat1 for a vendor never seen. Brackets show 95% bootstrap intervals (2,000 paired resamples of the validation lines).
 

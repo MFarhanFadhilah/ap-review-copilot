@@ -9,7 +9,7 @@
 | **Classes** | Cat1, Cat2, Cat3, Cat4, Cat6. **Cat5 is not learned** (see Limits) |
 | **Owner** | Muhammad Farhan Fadhilah. In real use, each category would need a named business owner. |
 
-This card describes the model as trained on the synthetic demo data. The same model on the private data is described in [`docs/historical_results.md`](../docs/historical_results.md).
+This card describes the model as trained on the synthetic demo data. The project was first built on a private file that is not published, and this card gives no results from it.
 
 ## Intended use
 

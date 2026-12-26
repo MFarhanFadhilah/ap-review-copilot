@@ -18,7 +18,7 @@ split:
 
 model:
   # Logistic regression, L2, balanced class weights. Chosen by cross-validation over a
-  # ladder of simpler and more complex models (see docs/historical_results.md).
+  # ladder of simpler and more complex models, before this repo existed.
   C: 10
   random_state: 42
 

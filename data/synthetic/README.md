@@ -2,7 +2,7 @@
 
 This folder makes the demo data. Everything in this repo runs on it.
 
-**The generator never reads real data.** Every parameter is a number typed by hand into `config.yaml`. The real data this project was first built on is private and is not in this repo. Some shares are loosely shaped like published aggregate facts about that kind of data, such as heavy class imbalance and many duplicate postings. No vendor, account, description or token comes from it.
+**The generator never reads real data.** Every parameter is a number typed by hand into `config.yaml`. The real data this project was first built on is private and is not in this repo. Some shares are loosely shaped like that kind of data, such as heavy class imbalance and many duplicate postings. No vendor, account, description or token comes from it.
 
 ## Files
 
@@ -66,15 +66,15 @@ It does **not** copy:
 
 ## Generator v1.0: calibrated vendor structure
 
-The vendor structure was tuned toward five aggregate facts about real accounts-payable data, in two rounds, using structure measures only. No model result was looked at while choosing it. The full procedure, the knobs and every value tried are in [ADR 0004](../../docs/adr/0004-generator-calibration.md). That config is frozen as **generator v1.0** (`generator_version` in `config.yaml`). Any further change to the generator needs a new ADR.
+The vendor structure was tuned toward five structural targets based on aggregate facts about the private file, in two rounds, using structure measures only. No model result was looked at while choosing it. The procedure and the knobs are in [ADR 0004](../../docs/adr/0004-generator-calibration.md). That config is frozen as **generator v1.0** (`generator_version` in `config.yaml`). Any further change to the generator needs a new ADR.
 
-| Structure | Target | 6,000 rows (seed 42) | 60,000 rows (seed 43) | 600,000 rows (seed 44) |
-|---|---|---|---|---|
-| Rows from vendors with more than one label | 0.45 ± 0.03 | 0.431 | 0.467 | 0.468 |
-| Vendors with one label | 0.89 ± 0.03 | 0.893 | 0.886 | 0.889 |
-| Rows with an Excel-damaged ID | 0.06 ± 0.03 | 0.060 | 0.0595 | 0.0588 |
-| Rare-class lines from multi-label vendors | about 0.78 | 0.724 | 0.767 | 0.761 |
-| Rare-class validation lines from a vendor seen earlier | about 0.81 | 0.875 (8 lines) | 0.685 (108 lines) | 0.810 (964 lines) |
+| Structure | 6,000 rows (seed 42) | 60,000 rows (seed 43) | 600,000 rows (seed 44) |
+|---|---|---|---|
+| Rows from vendors with more than one label | 0.431 | 0.467 | 0.468 |
+| Vendors with one label | 0.893 | 0.886 | 0.889 |
+| Rows with an Excel-damaged ID | 0.060 | 0.0595 | 0.0588 |
+| Rare-class lines from multi-label vendors | 0.724 | 0.767 | 0.761 |
+| Rare-class validation lines from a vendor seen earlier | 0.875 (8 lines) | 0.685 (108 lines) | 0.810 (964 lines) |
 
 Three things keep the structure the same at every size. Vendor counts grow in proportion to rows. Vendor sizes are fixed quantiles of one lognormal curve, not random draws. And there is one fixed-fee vendor per 6,000 lines.
 
